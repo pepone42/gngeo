@@ -115,7 +115,11 @@ void pd4990a_init(void) {
     pd4990a.hours = ((today->tm_hour / 10) << 4) + (today->tm_hour % 10);
     pd4990a.days = ((today->tm_mday / 10) << 4) + (today->tm_mday % 10);
     pd4990a.month = (today->tm_mon + 1);
-    pd4990a.year = ((today->tm_year / 10) << 4) + (today->tm_year % 10);
+    /* The RTC stores only the last two decimal digits in BCD. */
+    {
+        int year = (today->tm_year + 1900) % 100;
+        pd4990a.year = ((year / 10) << 4) + (year % 10);
+    }
     pd4990a.weekday = today->tm_wday;
     //printf("%d %d %d %d %d %d %d\n",pd4990a.seconds,pd4990a.minutes,pd4990a.hours,pd4990a.days,pd4990a.month,pd4990a.year,pd4990a.weekday);
     //pd4990a_init_save_state();
